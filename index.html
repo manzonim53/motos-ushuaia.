@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motos del Fuego - Ushuaia</title>
+    <style>
+        /* Reset para que no queden bordes blancos */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* Inyección de tu imagen local de Ushuaia */
+            background: #1a1a1a url('fondo-ushuaia.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: white; 
+            text-align: center; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Tarjeta central con efecto de transparencia */
+        .card { 
+            background: rgba(20, 20, 20, 0.85); 
+            border: 2px solid #d32f2f; 
+            border-radius: 20px; 
+            padding: 40px; 
+            max-width: 500px; 
+            width: 100%;
+            box-shadow: 0px 15px 35px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px); /* Efecto de vidrio sobre el fondo */
+        }
+
+        h1 { color: #d32f2f; font-size: 2.2em; margin-bottom: 5px; text-transform: uppercase; }
+        .subtitulo { margin-bottom: 30px; color: #ccc; font-style: italic; }
+
+        .moto { 
+            background: rgba(255, 255, 255, 0.05); 
+            margin: 15px 0; 
+            padding: 15px; 
+            border-radius: 12px; 
+            text-align: left;
+            border-left: 5px solid #d32f2f;
+        }
+        .moto strong { color: #ff4d4d; display: block; margin-bottom: 5px; }
+
+        .requisitos { 
+            text-align: left; 
+            margin: 25px 0; 
+            font-size: 0.9em; 
+            color: #eee; 
+            border-top: 1px solid #555; 
+            padding-top: 20px; 
+        }
+        .requisitos h3 { color: #d32f2f; margin-bottom: 10px; }
+
+        /* Botón de WhatsApp */
+        .boton { 
+            background-color: #25d366; 
+            color: white; 
+            padding: 15px 30px; 
+            text-decoration: none; 
+            border-radius: 50px; 
+            font-weight: bold; 
+            display: inline-block; 
+            margin-top: 10px; 
+            transition: 0.3s;
+            width: 100%;
+        }
+        .boton:hover { background-color: #128c7e; transform: scale(1.02); }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>MOTOS DEL FUEGO 🔥</h1>
+        <p class="subtitulo">Alquiler de motos en el Fin del Mundo</p>
+        
+        <div class="moto">
+            <strong>🏍️ Honda XR 150L</strong>
+            La reina del ripio. Perfecta para el Parque Nacional o el Lago Escondido.
+        </div>
+        
+        <div class="moto">
+            <strong>🛵 Honda Wave</strong>
+            Ágil y económica. Ideal para moverte por el centro y el puerto.
+        </div>
+
+        <div class="requisitos">
+            <h3>Requisitos:</h3>
+            <ul>
+                <li>Carnet habilitado (A1.2 o superior)</li>
+                <li>DNI o Pasaporte vigente</li>
+                <li>Depósito en garantía</li>
+            </ul>
+        </div>
+
+        <a href="https://wa.me/5492901554150?text=Hola!%20Quiero%20consultar%20por%20el%20alquiler%20de%20una%20moto" class="boton">
+            RESERVAR POR WHATSAPP
+        </a>
+    </div>
+
+</body>
+</html>
