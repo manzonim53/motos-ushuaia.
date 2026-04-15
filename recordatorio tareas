@@ -1,0 +1,152 @@
+import os
+import sys
+import subprocess
+import time
+import re
+from pathlib import Path
+from datetime import datetime
+
+# --- INSTALADOR DE DEPENDENCIAS ---
+def preparar_entorno():
+    libs = ["selenium", "webdriver-manager", "yt-dlp", "requests"]
+    for lib in libs:
+        try:
+            __import__(lib.replace("-", "_"))
+        except ImportError:
+            subprocess.check_call([sys.executable, "-m", "pip", "install", lib])
+
+preparar_entorno()
+
+from selenium import webdriver
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from webdriver_manager.chrome import ChromeDriverManager
+
+# ==========================================
+# 🔑 CONFIGURACIÓN
+# ==========================================
+USUARIO = "jmmanzoni" 
+CLAVE = "Estr3llas."
+
+# Materias en las que el bot entrará a buscar libros
+MATERIAS_CURSADA = ["Matemática", "Programación", "Lógica", "Probabilidad", "Inglés"]
+
+class CentinelaClonador:
+    def __init__(self, user, pwd):
+        self.user = user
+        self.pwd = pwd
+        home = Path.home()
+        rutas = [home/"OneDrive"/"Desktop", home/"OneDrive"/"Escritorio", home/"Desktop", home/"Escritorio"]
+        self.escritorio = next((r for r in rutas if r.exists()), home)
+        self.raiz = self.escritorio / "Carrera - Procesamiento de Datos e IA"
+        self.raiz.mkdir(parents=True, exist_ok=True)
+        
+        opts = Options()
+        opts.add_argument("--start-maximized")
+        self.driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()), options=opts)
+        self.wait = WebDriverWait(self.driver, 20)
+        self.pendientes = []
+
+    def limpiar_nombre(self, t):
+        """Elimina basura visual y caracteres prohibidos por Windows."""
+        t = t.replace("Nombre del curso", "").replace("\n", " ")
+        t = re.sub(r'[^\w\s-]', '', t)
+        return " ".join(t.split())[:45].strip()
+
+    def clonar_libro_formato_premium(self, carpeta_destino, titulo_materia, url_libro):
+        """Extrae el contenido de un libro y lo guarda como un e-book unificado."""
+        print(f"   📖 Clonando material: {titulo_materia}...")
+        original_window = self.driver.current_window_handle
+        self.driver.execute_script(f"window.open('{url_libro}');")
+        self.driver.switch_to.window(self.driver.window_handles[-1])
+        
+        full_html = ""
+        vistos = set()
+        
+        try:
+            while True:
+                time.sleep(2)
+                try: 
+                    # Detectar si estamos en un capítulo nuevo
+                    h2 = self.driver.find_element(By.TAG_NAME, "h2").text
+                    if h2 in vistos: break
+                    vistos.add(h2)
+                    
+                    # Extraer el contenido principal
+                    contenido = self.driver.find_element(By.ID, "region-main").get_attribute('innerHTML')
+                    full_html += f"<div class='capitulo'><h2>{h2}</h2>{contenido}</div>"
+                    
+                    # Buscar el botón 'Siguiente' para no tener que hacerlo a mano
+                    sig = self.driver.find_element(By.CSS_SELECTOR, "a[title='Siguiente'], a[title='Next']")
+                    self.driver.execute_script("arguments[0].click();", sig)
+                except: break # Si no hay más botones de 'Siguiente', termina el libro
+
+            if full_html:
+                # Estilos visuales que acordamos para que se vea como un libro real
+                estilo = """
+                <style>
+                    body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; color: #1c1e21; line-height: 1.7; padding: 40px; }
+                    .container { max-width: 900px; margin: auto; background: white; padding: 50px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+                    .capitulo { margin-bottom: 60px; border-bottom: 2px solid #e2e8f0; padding-bottom: 30px; }
+                    h2 { color: #1a73e8; border-left: 5px solid #1a73e8; padding-left: 15px; }
+                    img { max-width: 100%; border-radius: 10px; margin: 20px 0; }
+                    pre { background: #1e293b; color: #e2e8f0; padding: 20px; border-radius: 8px; overflow-x: auto; }
+                </style>
+                """
+                archivo = carpeta_destino / f"LIBRO_{self.limpiar_nombre(titulo_materia)}.html"
+                with open(archivo, "w", encoding="utf-8") as f:
+                    f.write(f"<html><head><meta charset='UTF-8'>{estilo}</head><body>")
+                    f.write(f"<div class='container'><h1>{titulo_materia}</h1>{full_html}</div></body></html>")
+                print(f"      ✅ Guardado: {archivo.name}")
+        except Exception as e:
+            print(f"      ⚠️ No se pudo clonar el libro: {e}")
+        
+        self.driver.close()
+        self.driver.switch_to.window(original_window)
+
+    def ejecutar(self):
+        try:
+            print("🛡️ Centinela v12.0: Iniciando el motor de clonación premium...")
+            self.driver.get("https://politecnico.ar/campus/login/index.php")
+            self.wait.until(EC.presence_of_element_located((By.ID, "username"))).send_keys(self.user)
+            self.driver.find_element(By.ID, "password").send_keys(self.pwd)
+            self.driver.find_element(By.ID, "loginbtn").click()
+
+            # 1. Escaneo de cursos para organizar y clonar
+            self.driver.get("https://politecnico.ar/campus/my/courses.php")
+            time.sleep(5)
+            cursos = {c.text: c.get_attribute("href") for c in self.driver.find_elements(By.CSS_SELECTOR, "a.aalink.coursename") if c.text}
+
+            for nombre_raw, link in cursos.items():
+                m_nom = self.limpiar_nombre(nombre_raw)
+                
+                # Solo entramos si es una de nuestras materias objetivo
+                if any(m in m_nom for m in MATERIAS_CURSADA):
+                    print(f"\n🧐 Procesando materia: {m_nom}")
+                    path_libros = self.raiz / "01 - CURSADA ACTUAL 2026" / m_nom / "Libros"
+                    path_libros.mkdir(parents=True, exist_ok=True)
+                    
+                    # Entramos a la materia
+                    self.driver.get(link)
+                    time.sleep(4)
+                    
+                    # Buscamos todos los links que sean libros digitales (formato mod/book)
+                    enlaces_libros = self.driver.find_elements(By.CSS_SELECTOR, "a[href*='mod/book/view.php']")
+                    urls_finales = list(set([l.get_attribute("href") for l in enlaces_libros]))
+                    
+                    if not urls_finales:
+                        print(f"      ℹ️ No se encontraron libros digitales en esta materia.")
+                    
+                    for url in urls_finales:
+                        self.clonar_libro_formato_premium(path_libros, m_nom, url)
+
+            print(f"\n✨ Proceso terminado. ¡Tu biblioteca offline está lista en {self.raiz}!")
+
+        finally:
+            self.driver.quit()
+
+if __name__ == "__main__":
+    CentinelaClonador(USUARIO, CLAVE).ejecutar()

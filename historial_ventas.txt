@@ -1,0 +1,30 @@
+
+Cliente: Jose
+Fecha: 15/04/2026 14:55
+Producto: LENGA
+Cantidad: 10.0
+Precio Unit.: $1500
+Subtotal: $15,000.00
+Descuento (5%): -$0.00
+TOTAL: $15,000.00
+========================================
+
+Cliente: Julian
+Fecha: 15/04/2026 14:57
+Producto: PINO
+Cantidad: 10.0
+Precio Unit.: $800
+Subtotal: $8,000.00
+Descuento (5%): -$0.00
+TOTAL: $8,000.00
+========================================
+
+Cliente: S
+Fecha: 15/04/2026 15:55
+Producto: PINO
+Cantidad: 10.0
+Precio Unit.: $800
+Subtotal: $8,000.00
+Descuento (5%): -$0.00
+TOTAL: $8,000.00
+========================================
